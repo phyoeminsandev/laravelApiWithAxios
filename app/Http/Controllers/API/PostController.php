@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Post;
 
 class PostController extends Controller
 {
@@ -12,7 +13,7 @@ class PostController extends Controller
      */
     public function index()
     {
-        //
+        return response()->json(Post::all(), 200);
     }
 
     /**
@@ -20,7 +21,12 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $post = Post::create([
+            'title' => $request->title,
+            'description' => $request->description,
+        ]);
+
+        return response()->json($post, 200);
     }
 
     /**
@@ -28,7 +34,8 @@ class PostController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $post = Post::find($id);
+        return response()->json($post, 200);
     }
 
     /**
@@ -36,7 +43,13 @@ class PostController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $post = Post::findOrFail($id);
+        $post->update([
+            'title'=>$request->title,
+            'description'=>$request->description,
+        ]);
+
+        return response()->json(['msg' => 'Update Sucess'], 200);
     }
 
     /**
@@ -44,6 +57,9 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $post = Post::findOrFail($id);
+        $post->delete();
+
+        return response()->json(['msg' => 'Delete Success'], 200);
     }
 }
