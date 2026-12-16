@@ -26,20 +26,15 @@
                             <th>Action</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>HTML</td>
-                            <td>hyper text makeup language</td>
-                            <td></td>
-                        </tr>
+                    <tbody id="tableBody">
+                        
                     </tbody>
                 </table>
             </div>
             <div class="col-md-4">
                 <span id="successMg"></span>
                 <h5>Create Posts</h5>
-                <form action="">
+                <form id="myForm">
                     <div class="mb-3">
                         <label class="form-label">Title</label>
                         <input type="text" name="title" id="title" class="form-control">
@@ -60,5 +55,56 @@
     <script src="https://code.jquery.com/jquery-4.0.0.slim.js" integrity="sha256-M+GjhMBfXikM1izMplICCTscIj5hzPCp6uDzaypxtgg=" crossorigin="anonymous"></script>
     <!-- AXIOS Link -->
     <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"></script>
+    <script>
+        // READ
+        axios.get('/api/posts')
+             .then(response => {
+                var tableBody = document.getElementById('tableBody');
+
+                response.data.forEach(item => {
+                    tableBody.innerHTML +=
+                    '<tr>'+
+                        '<td>'+item.id+'</td>'+
+                        '<td>'+item.title+'</td>'+
+                        '<td>'+item.description+'</td>'+
+                        '<td><button class="btn btn-sm btn-success">Edit</button><button class="btn btn-sm btn-danger ms-1">Delete</button></td>'+
+                    '</tr>';
+                });
+            })
+             .catch(err => {
+                console.log(err.response);
+                console.log(err.response.status);
+                // console.log(err.response.statusText);
+                // console.log(err.response.config.url);
+                // console.log(err.response.config.method);
+                
+                if(err.response.status == 404){
+                    console.log(' " '+err.response.config.url+'" url is not found"');
+                    
+                }
+             });
+
+        // CREATE
+        var myForm = document.forms['myForm'];
+        var titleInput = myForm['title'];
+        var descriptionInput = myForm['description'];
+
+        myForm.onsubmit = function(e) {
+            e.preventDefault();
+            axios.post('/api/posts',{
+                    title: titleInput.value,
+                    description: descriptionInput.value,
+                })
+                .then(response => {
+                    console.log(response);
+                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                })
+                .catch(err => {
+                    console.log(err.response);
+                });
+            console.log(titleInput.value);
+            
+        }
+    </script>
 </body>
 </html>

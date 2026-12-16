@@ -26,7 +26,7 @@ class PostController extends Controller
             'description' => $request->description,
         ]);
 
-        return response()->json($post, 200);
+        return response()->json(['msg' => 'Data created Sucessfully'], 200);
     }
 
     /**
