@@ -1,9 +1,9 @@
 <?php
 
 namespace App\Http\Controllers\API;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use App\Models\Post;
 
 class PostController extends Controller
@@ -21,12 +21,24 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        $post = Post::create([
-            'title' => $request->title,
-            'description' => $request->description,
-        ]);
+        // Validator::make(inputs,rules,error);
+        $messages = [
+            'required' => 'The :attribute field is required',
+        ];
+        $validator = Validator::make($request->all(),[
+            'title' => 'required',
+            'description' => 'required',
+        ],$messages);
 
-        return response()->json(['msg' => 'Data created Sucessfully'], 200);
+        if($validator->fails()){
+            return response()->json(['msg' => $validator->errors()], 200);
+        }else{
+            $post = Post::create([
+                'title' => $request->title,
+                'description' => $request->description,
+            ]);
+            return response()->json([$post,'msg' => 'Data created Sucessfully'], 200);
+        }
     }
 
     /**

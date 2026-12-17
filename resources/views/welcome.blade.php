@@ -38,10 +38,12 @@
                     <div class="mb-3">
                         <label class="form-label">Title</label>
                         <input type="text" name="title" id="title" class="form-control">
+                        <span id="titleError"></span>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Description</label>
                         <textarea name="description" class="form-control" row="4"></textarea>
+                        <span id="descError"></span>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Submit</button>
                 </form>
@@ -50,6 +52,38 @@
         </div>
     </div>
     
+    <!-- Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+        <div class="modal-header">
+            <h1 class="modal-title fs-5" id="exampleModalLabel">Edit Post</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <form action="">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" name="title" id="title" class="form-control">
+                        <span id="titleError"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" row="4"></textarea>
+                        <span id="descError"></span>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary">Save changes</button>
+        </div>
+        </div>
+    </div>
+    </div>
+
     <!-- Bootstrap 5 JS Bundle CDN -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
     <script src="https://code.jquery.com/jquery-4.0.0.slim.js" integrity="sha256-M+GjhMBfXikM1izMplICCTscIj5hzPCp6uDzaypxtgg=" crossorigin="anonymous"></script>
@@ -67,7 +101,10 @@
                         '<td>'+item.id+'</td>'+
                         '<td>'+item.title+'</td>'+
                         '<td>'+item.description+'</td>'+
-                        '<td><button class="btn btn-sm btn-success">Edit</button><button class="btn btn-sm btn-danger ms-1">Delete</button></td>'+
+                        '<td>'+
+                            '<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#exampleModal">Edit</button>'+
+                            '<button class="btn btn-sm btn-danger ms-1">Delete</button>'+
+                        '</td>'+
                     '</tr>';
                 });
             })
@@ -96,8 +133,18 @@
                     description: descriptionInput.value,
                 })
                 .then(response => {
-                    console.log(response);
-                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                    console.log(response.data);
+                    if(response.data.msg == 'Data created Sucessfully'){
+                        document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                        myForm.reset();
+                    }else{
+                        var titleError = document.getElementById('titleError');
+                        var descError = document.getElementById('descError');
+
+                        titleError.innerHTML = titleInput.value == '' ? '<i class="text-danger">'+response.data.msg.title+'</i>' : '';
+
+                        descError.innerHTML = descriptionInput.value == '' ? '<i class="text-danger">'+response.data.msg.description+'</i>' : '';
+                    }
                 })
                 .catch(err => {
                     console.log(err.response);
