@@ -16,7 +16,8 @@
     <div class="container">
         <div class="row">
             <div class="col-md-8">
-                <h4>Posts</h4>
+                <h5>Posts</h5>
+                <span id="successMg"></span>
                 <table class="table table-bordered table-hover">
                     <thead>
                         <tr>
@@ -53,35 +54,33 @@
     </div>
     
     <!-- Modal -->
-    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-        <div class="modal-header">
-            <h1 class="modal-title fs-5" id="exampleModalLabel">Edit Post</h1>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-            <form action="">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Title</label>
-                        <input type="text" name="title" id="title" class="form-control">
-                        <span id="titleError"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Description</label>
-                        <textarea name="description" class="form-control" row="4"></textarea>
-                        <span id="descError"></span>
-                    </div>
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Edit Post</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-            </form>
+                <form name="editForm" id="editModal">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" name="title" id="title" class="form-control">
+                            <span id="titleError"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" row="4"></textarea>
+                            <span id="descError"></span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="button" class="btn btn-primary">Save changes</button>
-        </div>
-        </div>
-    </div>
     </div>
 
     <!-- Bootstrap 5 JS Bundle CDN -->
@@ -91,36 +90,40 @@
     <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"></script>
     <script>
         // READ
-        axios.get('/api/posts')
-             .then(response => {
-                var tableBody = document.getElementById('tableBody');
+        function fetchPosts() {
+             axios.get('/api/posts')
+                  .then(response => {
+                    var tableBody = document.getElementById('tableBody');
+                    tableBody.innerHTML = '';
 
-                response.data.forEach(item => {
-                    tableBody.innerHTML +=
-                    '<tr>'+
-                        '<td>'+item.id+'</td>'+
-                        '<td>'+item.title+'</td>'+
-                        '<td>'+item.description+'</td>'+
-                        '<td>'+
-                            '<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#exampleModal">Edit</button>'+
-                            '<button class="btn btn-sm btn-danger ms-1">Delete</button>'+
-                        '</td>'+
-                    '</tr>';
-                });
-            })
-             .catch(err => {
-                console.log(err.response);
-                console.log(err.response.status);
-                // console.log(err.response.statusText);
-                // console.log(err.response.config.url);
-                // console.log(err.response.config.method);
-                
-                if(err.response.status == 404){
-                    console.log(' " '+err.response.config.url+'" url is not found"');
+                    response.data.forEach(item => {
+                        tableBody.innerHTML +=
+                        '<tr>'+
+                            '<td>'+item.id+'</td>'+
+                            '<td>'+item.title+'</td>'+
+                            '<td>'+item.description+'</td>'+
+                            '<td>'+
+                                '<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editBtn('+item.id+')">Edit</button>'+
+                                '<button class="btn btn-sm btn-danger ms-1">Delete</button>'+
+                            '</td>'+
+                        '</tr>';
+                    });
+                })
+                .catch(err => {
+                    console.log(err.response);
+                    console.log(err.response.status);
+                    // console.log(err.response.statusText);
+                    // console.log(err.response.config.url);
+                    // console.log(err.response.config.method);
                     
-                }
-             });
-
+                    if(err.response.status == 404){
+                        console.log(' " '+err.response.config.url+'" url is not found"');
+                        
+                    }
+                });
+        }
+        fetchPosts();
+        
         // CREATE
         var myForm = document.forms['myForm'];
         var titleInput = myForm['title'];
@@ -150,7 +153,45 @@
                     console.log(err.response);
                 });
             console.log(titleInput.value);
-            
+        }
+
+        // EDIT & UPDATE
+        var editForm = document.forms['editForm'];
+        var editTitleInput = editForm['title'];
+        var editDescInput = editForm['description'];
+        var postIdToUpdate;
+
+        // EDIT
+        function editBtn(postId){
+            postIdToUpdate = postId;
+            axios.get('api/posts/'+postId)
+                 .then(response => {
+                    console.log(response.data.title, response.data.description);
+                    editTitleInput.value = response.data.title;
+                    editDescInput.value = response.data.description;
+                 })
+                 .catch(err => console.log(err));
+        }
+
+        // UPDATE
+        editForm.onsubmit = function(event){
+            event.preventDefault();
+            axios.put('api/posts/'+postIdToUpdate, {
+                title: editTitleInput.value,
+                description: editDescInput.value,
+                })
+                 .then(response => {
+                    console.log(response);
+                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+
+                    const editModalEl = document.getElementById('editModal');
+                    const editModal = bootstrap.Modal.getOrCreateInstance(editModalEl);
+                    document.activeElement?.blur();
+                    editModal.hide();
+
+                    fetchPosts();
+                 })
+                 .catch(err => console.log(err));
         }
     </script>
 </body>
