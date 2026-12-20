@@ -104,7 +104,7 @@
                             '<td>'+item.description+'</td>'+
                             '<td>'+
                                 '<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editBtn('+item.id+')">Edit</button>'+
-                                '<button class="btn btn-sm btn-danger ms-1">Delete</button>'+
+                                '<button class="btn btn-sm btn-danger ms-1" onclick="deleteBtn('+item.id+')">Delete</button>'+
                             '</td>'+
                         '</tr>';
                     });
@@ -190,6 +190,16 @@
                     editModal.hide();
 
                     fetchPosts();
+                 })
+                 .catch(err => console.log(err));
+        }
+
+        // DELETE
+        function deleteBtn(postId) {
+            axios.delete('api/posts/'+postId)
+                 .then(res => {
+                    console.log(res.data.msg);
+                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+res.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
                  })
                  .catch(err => console.log(err));
         }
