@@ -198,8 +198,8 @@
         function deleteBtn(postId) {
             axios.delete('api/posts/'+postId)
                  .then(res => {
-                    console.log(res.data.msg);
-                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+res.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                    console.log(response.data.msg);
+                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
                  })
                  .catch(err => console.log(err));
         }
