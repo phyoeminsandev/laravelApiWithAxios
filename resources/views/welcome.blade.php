@@ -89,40 +89,28 @@
     <!-- AXIOS Link -->
     <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"></script>
     <script>
+        var tableBody = document.getElementById('tableBody');
         // READ
-        function fetchPosts() {
-             axios.get('/api/posts')
-                  .then(response => {
-                    var tableBody = document.getElementById('tableBody');
-                    tableBody.innerHTML = '';
+        axios.get('/api/posts')
+            .then(response => {
+            tableBody.innerHTML = '';
 
-                    response.data.forEach(item => {
-                        tableBody.innerHTML +=
-                        '<tr>'+
-                            '<td>'+item.id+'</td>'+
-                            '<td>'+item.title+'</td>'+
-                            '<td>'+item.description+'</td>'+
-                            '<td>'+
-                                '<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editBtn('+item.id+')">Edit</button>'+
-                                '<button class="btn btn-sm btn-danger ms-1" onclick="deleteBtn('+item.id+')">Delete</button>'+
-                            '</td>'+
-                        '</tr>';
-                    });
-                })
-                .catch(err => {
-                    console.log(err.response);
-                    console.log(err.response.status);
-                    // console.log(err.response.statusText);
-                    // console.log(err.response.config.url);
-                    // console.log(err.response.config.method);
-                    
-                    if(err.response.status == 404){
-                        console.log(' " '+err.response.config.url+'" url is not found"');
-                        
-                    }
-                });
-        }
-        fetchPosts();
+            response.data.forEach(item => {
+                displayData(item);
+            });
+        })
+        .catch(err => {
+            console.log(err.response);
+            console.log(err.response.status);
+            // console.log(err.response.statusText);
+            // console.log(err.response.config.url);
+            // console.log(err.response.config.method);
+            
+            if(err.response.status == 404){
+                console.log(' " '+err.response.config.url+'" url is not found"');
+                
+            }
+        });
         
         // CREATE
         var myForm = document.forms['myForm'];
@@ -138,8 +126,9 @@
                 .then(response => {
                     console.log(response.data);
                     if(response.data.msg == 'Data created Sucessfully'){
-                        document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                        alertMsg(response.data.msg);
                         myForm.reset();
+                        displayData(response.data[0]);
                     }else{
                         var titleError = document.getElementById('titleError');
                         var descError = document.getElementById('descError');
@@ -169,6 +158,7 @@
                     console.log(response.data.title, response.data.description);
                     editTitleInput.value = response.data.title;
                     editDescInput.value = response.data.description;
+
                  })
                  .catch(err => console.log(err));
         }
@@ -182,14 +172,13 @@
                 })
                  .then(response => {
                     console.log(response);
-                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                    alertMsg(response.data.msg);
 
                     const editModalEl = document.getElementById('editModal');
                     const editModal = bootstrap.Modal.getOrCreateInstance(editModalEl);
                     document.activeElement?.blur();
                     editModal.hide();
 
-                    fetchPosts();
                  })
                  .catch(err => console.log(err));
         }
@@ -198,10 +187,28 @@
         function deleteBtn(postId) {
             axios.delete('api/posts/'+postId)
                  .then(res => {
-                    console.log(response.data.msg);
-                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+response.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                    console.log(res.data.msg);
+                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+res.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
                  })
                  .catch(err => console.log(err));
+        }
+
+        //HELPER FUNCTIONS
+        function displayData(data) {
+            tableBody.innerHTML +=
+            '<tr>'+
+                '<td>'+data.id+'</td>'+
+                '<td>'+data.title+'</td>'+
+                '<td>'+data.description+'</td>'+
+                '<td>'+
+                    '<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editBtn('+data.id+')">Edit</button>'+
+                    '<button class="btn btn-sm btn-danger ms-1" onclick="deleteBtn('+data.id+')">Delete</button>'+
+                '</td>'+
+            '</tr>';
+        }
+
+        function alertMsg(msg){
+            document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
         }
     </script>
 </body>
