@@ -65,12 +65,12 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label">Title</label>
-                            <input type="text" name="title" id="title" class="form-control">
+                            <input type="text" name="title" id="title" class="form-control" required>
                             <span id="titleError"></span>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Description</label>
-                            <textarea name="description" class="form-control" row="4"></textarea>
+                            <textarea name="description" class="form-control" row="4" required></textarea>
                             <span id="descError"></span>
                         </div>
                     </div>
@@ -100,7 +100,8 @@
             .then(response => {
             tableBody.innerHTML = '';
 
-            response.data.forEach(item => {
+            // console.log(response.data.post);
+            response.data.posts.forEach(item => {
                 displayData(item);
             });
         })
@@ -159,9 +160,9 @@
             postIdToUpdate = postId;
             axios.get('api/posts/'+postId)
                  .then(response => {
-                    console.log(response.data.title, response.data.description);
-                    editTitleInput.value = oldTitle = response.data.title;
-                    editDescInput.value = response.data.description;
+                    // console.log(response.data.title, response.data.description);
+                    editTitleInput.value = oldTitle = response.data.post.title;
+                    editDescInput.value = response.data.post.description;
 
                  })
                  .catch(err => console.log(err));

@@ -13,7 +13,7 @@ class PostController extends Controller
      */
     public function index()
     {
-        return response()->json(Post::all(), 200);
+        return response()->json(['posts' => Post::all()], 200);
     }
 
     /**
@@ -47,7 +47,7 @@ class PostController extends Controller
     public function show(string $id)
     {
         $post = Post::find($id);
-        return response()->json($post, 200);
+        return response()->json(['post' => $post], 200);
     }
 
     /**
