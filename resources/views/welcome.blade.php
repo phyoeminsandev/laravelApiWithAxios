@@ -90,6 +90,11 @@
     <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"></script>
     <script>
         var tableBody = document.getElementById('tableBody');
+        var titleList = document.getElementsByClassName('titleList');
+        var descList = document.getElementsByClassName('descList');
+        var idList = document.getElementsByClassName('idList');
+        var btnList = document.getElementsByClassName('btnList');
+        // console.log(titleList);
         // READ
         axios.get('/api/posts')
             .then(response => {
@@ -124,15 +129,14 @@
                     description: descriptionInput.value,
                 })
                 .then(response => {
-                    console.log(response.data);
+                    var titleError = document.getElementById('titleError');
+                    var descError = document.getElementById('descError');
+                    // console.log(response.data);
                     if(response.data.msg == 'Data created Sucessfully'){
                         alertMsg(response.data.msg);
                         myForm.reset();
-                        displayData(response.data[0]);
+                        displayData(response.data.post);
                     }else{
-                        var titleError = document.getElementById('titleError');
-                        var descError = document.getElementById('descError');
-
                         titleError.innerHTML = titleInput.value == '' ? '<i class="text-danger">'+response.data.msg.title+'</i>' : '';
 
                         descError.innerHTML = descriptionInput.value == '' ? '<i class="text-danger">'+response.data.msg.description+'</i>' : '';
@@ -148,7 +152,7 @@
         var editForm = document.forms['editForm'];
         var editTitleInput = editForm['title'];
         var editDescInput = editForm['description'];
-        var postIdToUpdate;
+        var postIdToUpdate, oldTitle;
 
         // EDIT
         function editBtn(postId){
@@ -156,7 +160,7 @@
             axios.get('api/posts/'+postId)
                  .then(response => {
                     console.log(response.data.title, response.data.description);
-                    editTitleInput.value = response.data.title;
+                    editTitleInput.value = oldTitle = response.data.title;
                     editDescInput.value = response.data.description;
 
                  })
@@ -171,36 +175,49 @@
                 description: editDescInput.value,
                 })
                  .then(response => {
-                    console.log(response);
+                    // console.log(response);
                     alertMsg(response.data.msg);
 
                     const editModalEl = document.getElementById('editModal');
                     const editModal = bootstrap.Modal.getOrCreateInstance(editModalEl);
                     document.activeElement?.blur();
                     editModal.hide();
-
+                    
+                    for(i = 0; i < titleList.length; i++) {
+                        if(titleList[i].innerHTML == oldTitle) {
+                            titleList[i].innerHTML = editTitleInput.value;
+                            descList[i].innerHTML = editDescInput.value;
+                        }
+                    }
                  })
                  .catch(err => console.log(err));
         }
 
         // DELETE
         function deleteBtn(postId) {
-            axios.delete('api/posts/'+postId)
+            if(confirm('Sure to delete?')) {
+                axios.delete('api/posts/'+postId)
                  .then(res => {
-                    console.log(res.data.msg);
-                    document.getElementById('successMg').innerHTML = '<div class="alert alert-success alert-dismissible fade show" role="alert"><strong>'+res.data.msg+'</strong><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                    console.log(res.data.deletePost.title);
+                    alertMsg(res.data.msg);
+                    for (var i = 0; i < titleList.length; i++) {
+                        if(titleList[i].innerHTML == res.data.deletePost.title) {
+                            idList[i].style.display = titleList[i].style.display = descList[i].style.display = btnList[i].style.display = 'none';
+                        } 
+                    }
                  })
                  .catch(err => console.log(err));
+            }
         }
 
         //HELPER FUNCTIONS
         function displayData(data) {
             tableBody.innerHTML +=
             '<tr>'+
-                '<td>'+data.id+'</td>'+
-                '<td>'+data.title+'</td>'+
-                '<td>'+data.description+'</td>'+
-                '<td>'+
+                '<td class="idList">'+data.id+'</td>'+
+                '<td class="titleList">'+data.title+'</td>'+
+                '<td class="descList">'+data.description+'</td>'+
+                '<td class="btnList">'+
                     '<button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#editModal" onclick="editBtn('+data.id+')">Edit</button>'+
                     '<button class="btn btn-sm btn-danger ms-1" onclick="deleteBtn('+data.id+')">Delete</button>'+
                 '</td>'+

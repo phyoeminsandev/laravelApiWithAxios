@@ -37,7 +37,7 @@ class PostController extends Controller
                 'title' => $request->title,
                 'description' => $request->description,
             ]);
-            return response()->json([$post,'msg' => 'Data created Sucessfully'], 200);
+            return response()->json(['post' => $post,'msg' => 'Data created Sucessfully'], 200);
         }
     }
 
@@ -72,6 +72,6 @@ class PostController extends Controller
         $post = Post::findOrFail($id);
         $post->delete();
 
-        return response()->json(['msg' => 'Delete Success'], 200);
+        return response()->json(['deletePost' => $post,'msg' => 'Delete Success'], 200);
     }
 }
